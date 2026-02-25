@@ -1,8 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import * as THREE from 'three';
+import type { Group } from 'three';
 import type { WordWeight } from '../types';
 import Word from './Word';
 
@@ -29,11 +29,17 @@ interface Props {
   selectedWord: WordWeight | null;
   onSelectWord: (w: WordWeight | null) => void;
   autoRotate: boolean;
-  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  resetTrigger: number;
 }
 
-export default function CloudScene({ words, selectedWord, onSelectWord, autoRotate, controlsRef }: Props) {
-  const groupRef = useRef<THREE.Group>(null);
+export default function CloudScene({ words, selectedWord, onSelectWord, autoRotate, resetTrigger }: Props) {
+  const groupRef = useRef<Group>(null);
+  // controls ref stays local — R3F's reconciler root doesn't populate external refs reliably
+  const controlsRef = useRef<OrbitControlsImpl>(null);
+
+  useEffect(() => {
+    if (resetTrigger > 0) controlsRef.current?.reset();
+  }, [resetTrigger]);
   const positions = spherePositions(words);
   const hasSelection = selectedWord !== null;
 

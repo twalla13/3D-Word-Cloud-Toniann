@@ -1,5 +1,4 @@
 import { Canvas } from '@react-three/fiber';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { WordWeight } from '../types';
 import CloudScene from './CloudScene';
 
@@ -8,10 +7,10 @@ interface Props {
   selectedWord: WordWeight | null;
   onSelectWord: (w: WordWeight | null) => void;
   autoRotate: boolean;
-  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+  resetTrigger: number;
 }
 
-export default function WordCloud({ words, selectedWord, onSelectWord, autoRotate, controlsRef }: Props) {
+export default function WordCloud({ words, selectedWord, onSelectWord, autoRotate, resetTrigger }: Props) {
   return (
     <Canvas
       dpr={[1, 1.5]}
@@ -23,7 +22,7 @@ export default function WordCloud({ words, selectedWord, onSelectWord, autoRotat
         selectedWord={selectedWord}
         onSelectWord={onSelectWord}
         autoRotate={autoRotate}
-        controlsRef={controlsRef}
+        resetTrigger={resetTrigger}
       />
     </Canvas>
   );

@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { useState } from 'react';
 import { analyzeUrl } from './api';
 import type { WordWeight, AppStatus } from './types';
 import { MAX_WORDS } from './types';
@@ -15,7 +14,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedWord, setSelectedWord] = useState<WordWeight | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
-  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const [resetTrigger, setResetTrigger] = useState(0);
 
   async function handleSubmit() {
     if (!url.trim()) return;
@@ -72,7 +71,7 @@ export default function App() {
             selectedWord={selectedWord}
             onSelectWord={setSelectedWord}
             autoRotate={autoRotate}
-            controlsRef={controlsRef}
+            resetTrigger={resetTrigger}
           />
         )}
 
@@ -95,7 +94,7 @@ export default function App() {
           </button>
           <button
             className="btn-secondary"
-            onClick={() => controlsRef.current?.reset()}
+            onClick={() => setResetTrigger(t => t + 1)}
           >
             Reset View
           </button>
