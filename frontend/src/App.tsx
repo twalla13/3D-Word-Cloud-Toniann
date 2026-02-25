@@ -1,35 +1,72 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { analyzeUrl } from './api';
+import type { WordWeight, AppStatus } from './types';
+import { MAX_WORDS } from './types';
+import UrlInput from './components/UrlInput';
 
-function App() {
-  const [count, setCount] = useState(0)
+// State machine: idle → loading → success | error
+// selectedWord lives here so the info panel (outside Canvas) can read it
+export default function App() {
+  const [url, setUrl] = useState('');
+  const [status, setStatus] = useState<AppStatus>('idle');
+  const [words, setWords] = useState<WordWeight[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit() {
+    if (!url.trim()) return;
+    setStatus('loading');
+    setError(null);
+    try {
+      const raw = await analyzeUrl(url.trim());
+      const normalized = raw
+        .map(w => ({ ...w, weight: Math.min(1, Math.max(0, w.weight)) }))
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, MAX_WORDS);
+      setWords(normalized);
+      setStatus('success');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setStatus('error');
+    }
+  }
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+      <UrlInput
+        url={url}
+        onChange={setUrl}
+        onSubmit={handleSubmit}
+        disabled={status === 'loading'}
+      />
 
-export default App
+      {(status === 'error' || error) && (
+        <div className="error-banner">{error}</div>
+      )}
+
+      <div className="canvas-area">
+        {status === 'loading' && (
+          <div className="spinner-wrap">
+            <div className="spinner" />
+          </div>
+        )}
+
+        {status === 'idle' && (
+          <div className="overlay-message">
+            <p className="idle-text">Enter a URL above to visualize it</p>
+          </div>
+        )}
+
+        {status === 'success' && (
+          <ul style={{ padding: '20px', lineHeight: 2, color: '#8899cc', fontSize: 13 }}>
+            {words.map((w, i) => (
+              <li key={w.word}>
+                <strong style={{ color: '#c0d0f0' }}>{w.word}</strong>
+                {' '}— {w.weight.toFixed(4)} (rank {i + 1})
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
