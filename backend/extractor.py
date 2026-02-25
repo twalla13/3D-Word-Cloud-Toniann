@@ -1,3 +1,7 @@
+# Fetches the article HTML with httpx and extracts the main text content using trafilatura.
+
+# Adds User-Agent header to avoid being blocked by some websites and sets a timeout for the request. The extracted text is returned as a string, or an empty string if extraction fails.
+
 import os
 
 import httpx

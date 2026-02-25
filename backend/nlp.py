@@ -1,3 +1,6 @@
+# Uses TF-IDF to extract keywords from the article text. The top N keywords are returned with their weights normalized to [0, 1] for frontend scaling. The number of keywords to return can be configured with the TOP_N environment variable (default is 50).
+
+# stop_words="english" removes common English words that are not meaningful for keyword extraction. ngram_range=(1, 2) includes both single words and two-word phrases (bigrams) in the analysis. max_features=200 limits the number of features to consider for efficiency.
 import os
 
 from sklearn.feature_extraction.text import TfidfVectorizer
