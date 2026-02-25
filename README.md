@@ -102,3 +102,5 @@ pytest -v
 ```
 
 13 tests across `test_nlp.py` (unit) and `test_main.py` (integration). All external HTTP calls are mocked — no network access required. Each test prints its description in the terminal.
+
+You can also try the API interactively at `http://localhost:8000/docs`. The `POST /analyze` endpoint includes five pre-loaded examples covering the main scenarios — select one from the dropdown in the "Try it out" panel and hit Execute.
