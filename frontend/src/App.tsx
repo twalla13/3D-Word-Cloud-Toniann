@@ -61,7 +61,29 @@ export default function App() {
 
         {status === 'idle' && (
           <div className="overlay-message">
-            <p className="idle-text">Enter a URL above to visualize it</p>
+            <div className="welcome-card">
+              <h2>3D Word Cloud</h2>
+              <p className="welcome-subtitle">Visualize the key topics of any news article in 3D.</p>
+              <div className="welcome-section">
+                <p className="welcome-label">Getting started</p>
+                <p>Pick a sample URL from the <strong>Try:</strong> bar above, or paste your own, then click <strong>Analyze</strong>.</p>
+              </div>
+              <div className="welcome-section">
+                <p className="welcome-label">Interacting with the cloud</p>
+                <ul>
+                  <li>Drag to rotate the sphere</li>
+                  <li>Scroll to zoom in and out</li>
+                  <li>Click any word to highlight it and see its weight</li>
+                </ul>
+              </div>
+              <div className="welcome-section">
+                <p className="welcome-label">Controls bar (appears after analyzing)</p>
+                <ul>
+                  <li><strong>Pause / Resume Rotation</strong> — toggle auto-spin</li>
+                  <li><strong>Reset View</strong> — return camera to default position</li>
+                </ul>
+              </div>
+            </div>
           </div>
         )}
 
@@ -98,6 +120,7 @@ export default function App() {
           >
             Reset View
           </button>
+          <span className="controls-hint">Click a word to highlight it · Drag to rotate · Scroll to zoom</span>
         </div>
       )}
     </>
