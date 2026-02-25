@@ -8,10 +8,17 @@ export async function analyzeUrl(url: string): Promise<WordWeight[]> {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ url }),
+  }).catch(() => {
+    // fetch() rejects entirely on network failure (offline, DNS error, CORS block)
+    throw Object.assign(new Error('network_error'), { status: 0 });
   });
+
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { detail?: string }).detail ?? `Request failed: ${res.status}`);
+    const body = await res.json().catch(() => ({}));
+    const detail = (body as { detail?: string }).detail;
+    // Attach the HTTP status so the caller can map it to a user-friendly message
+    throw Object.assign(new Error(detail ?? `HTTP ${res.status}`), { status: res.status });
   }
+
   return res.json();
 }

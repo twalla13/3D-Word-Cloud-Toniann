@@ -16,10 +16,32 @@ export default function App() {
   const [autoRotate, setAutoRotate] = useState(true);
   const [resetTrigger, setResetTrigger] = useState(0);
 
+  function friendlyError(e: unknown): string {
+    const status = (e as { status?: number }).status;
+    // 400: backend received the request but the target URL returned an HTTP error
+    if (status === 400) return "We couldn't retrieve that page. Please check the link and try another article.";
+    // 422: page loaded but trafilatura found no extractable article body
+    if (status === 422) return "We couldn't extract readable content from this page. Try a different article.";
+    // 0: fetch() itself failed before any HTTP response — no network or DNS
+    if (status === 0) return "Connection error. Please check your internet and try again.";
+    return "Something went wrong. Please try again.";
+  }
+
   async function handleSubmit() {
-    if (!url.trim()) return;
-    setStatus('loading');
+    // Clear any previous error on every new attempt
     setError(null);
+
+    // Pre-flight validation — avoids a round-trip for obviously bad input
+    if (!url.trim()) {
+      setError("Please enter a valid article URL.");
+      return;
+    }
+    try { new URL(url.trim()); } catch {
+      setError("This doesn't look like a valid URL. Please include https://");
+      return;
+    }
+
+    setStatus('loading');
     setSelectedWord(null);
     try {
       const raw = await analyzeUrl(url.trim());
@@ -30,7 +52,7 @@ export default function App() {
       setWords(normalized);
       setStatus('success');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setError(friendlyError(e));
       setStatus('error');
     }
   }
@@ -48,7 +70,7 @@ export default function App() {
         disabled={status === 'loading'}
       />
 
-      {(status === 'error' && error) && (
+      {error && (
         <div className="error-banner">{error}</div>
       )}
 
