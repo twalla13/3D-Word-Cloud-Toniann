@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Billboard, Text } from '@react-three/drei';
 import type { WordWeight } from '../types';
 
-const FONT_URL = '/fonts/Inter.woff2';
+// troika-three-text supports TTF/OTF/WOFF but not WOFF2
+const FONT_URL = '/fonts/Inter.woff';
 
 function weightToColor(weight: number, selected: boolean): string {
   if (selected) return '#ffd43b';
