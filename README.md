@@ -90,3 +90,15 @@ npm run dev
 - **Word cap**: The frontend hard-caps at 60 words regardless of what the backend returns, to keep the 3D scene performant.
 - **Font format**: React Three Fiber's text renderer (troika-three-text) requires TTF, OTF, or WOFF — not WOFF2. The bundled font is Inter Regular in WOFF format.
 - **CORS**: The backend defaults to allowing `http://localhost:5173`. Override with the `CORS_ORIGINS` environment variable if running on a different port.
+
+---
+
+## Tests
+
+```bash
+cd backend
+source .venv/bin/activate
+pytest -v
+```
+
+13 tests across `test_nlp.py` (unit) and `test_main.py` (integration). All external HTTP calls are mocked — no network access required. Each test prints its description in the terminal.

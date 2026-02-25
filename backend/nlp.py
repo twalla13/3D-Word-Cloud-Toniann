@@ -9,6 +9,8 @@ TOP_N = int(os.getenv("TOP_N", "50"))
 
 
 def extract_keywords(text: str, top_n: int = TOP_N) -> list[dict]:
+    if not text or not text.strip():
+        return []
     vectorizer = TfidfVectorizer(
         stop_words="english",
         ngram_range=(1, 2),  # include two-word phrases like "interest rate"

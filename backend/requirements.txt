@@ -4,3 +4,5 @@ httpx
 trafilatura
 scikit-learn
 pydantic
+pytest
+pytest-spec
