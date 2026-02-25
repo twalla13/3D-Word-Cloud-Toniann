@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { analyzeUrl } from './api';
 import type { WordWeight, AppStatus } from './types';
 import { MAX_WORDS } from './types';
 import UrlInput from './components/UrlInput';
+import WordCloud from './components/WordCloud';
 
 // State machine: idle → loading → success | error
 // selectedWord lives here so the info panel (outside Canvas) can read it
@@ -11,11 +13,15 @@ export default function App() {
   const [status, setStatus] = useState<AppStatus>('idle');
   const [words, setWords] = useState<WordWeight[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [selectedWord, setSelectedWord] = useState<WordWeight | null>(null);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
 
   async function handleSubmit() {
     if (!url.trim()) return;
     setStatus('loading');
     setError(null);
+    setSelectedWord(null);
     try {
       const raw = await analyzeUrl(url.trim());
       const normalized = raw
@@ -30,6 +36,10 @@ export default function App() {
     }
   }
 
+  const selectedRank = selectedWord
+    ? words.findIndex(w => w.word === selectedWord.word) + 1
+    : null;
+
   return (
     <>
       <UrlInput
@@ -39,7 +49,7 @@ export default function App() {
         disabled={status === 'loading'}
       />
 
-      {(status === 'error' || error) && (
+      {(status === 'error' && error) && (
         <div className="error-banner">{error}</div>
       )}
 
@@ -57,16 +67,40 @@ export default function App() {
         )}
 
         {status === 'success' && (
-          <ul style={{ padding: '20px', lineHeight: 2, color: '#8899cc', fontSize: 13 }}>
-            {words.map((w, i) => (
-              <li key={w.word}>
-                <strong style={{ color: '#c0d0f0' }}>{w.word}</strong>
-                {' '}— {w.weight.toFixed(4)} (rank {i + 1})
-              </li>
-            ))}
-          </ul>
+          <WordCloud
+            words={words}
+            selectedWord={selectedWord}
+            onSelectWord={setSelectedWord}
+            autoRotate={autoRotate}
+            controlsRef={controlsRef}
+          />
+        )}
+
+        {selectedWord && (
+          <div className="info-panel">
+            <h4>{selectedWord.word}</h4>
+            <p>Weight: <span>{selectedWord.weight.toFixed(4)}</span></p>
+            <p>Rank: <span>#{selectedRank} of {words.length}</span></p>
+          </div>
         )}
       </div>
+
+      {status === 'success' && (
+        <div className="controls-bar">
+          <button
+            className={`btn-secondary${autoRotate ? ' active' : ''}`}
+            onClick={() => setAutoRotate(r => !r)}
+          >
+            {autoRotate ? 'Pause Rotation' : 'Resume Rotation'}
+          </button>
+          <button
+            className="btn-secondary"
+            onClick={() => controlsRef.current?.reset()}
+          >
+            Reset View
+          </button>
+        </div>
+      )}
     </>
   );
 }
